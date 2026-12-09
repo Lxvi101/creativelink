@@ -87,8 +87,8 @@ The bridge is a WebSocket at `ws://127.0.0.1:61813/ws` carrying JSON text messag
 
 | direction | message |
 | --- | --- |
-| plugin → hub | `{ "type": "hello", "app": "figma", "name": "<file name>", "version": "1.0.2" }` |
-| hub → plugin | `{ "type": "welcome", "version": "1.0.2" }` |
+| plugin → hub | `{ "type": "hello", "app": "figma", "name": "<file name>", "version": "1.0.3" }` |
+| hub → plugin | `{ "type": "welcome", "version": "1.0.3" }` |
 | hub → plugin | `{ "type": "request", "id": "r1", "op": "read", "args": { "what", "raster", "rasterScale", "mode", "comps", "textOnPath", "target", "flatten" } }` (`comps`: nested frames, components and instances become comps; `target` picks image `fit`, mattes and live booleans per `CREATIVELINK_TARGETS`; `flatten` with `raster`: one image of the whole selection) |
 | hub → plugin | `{ "type": "request", "id": "r2", "op": "build", "doc": { …creativelink/2… } }` (images carry `data` + `ext`) |
 | plugin → hub | `{ "type": "response", "id": "r1", "ok": true, "result": { … } }` or `{ "type": "response", "id": "r1", "ok": false, "error": { "code", "message" } }` |

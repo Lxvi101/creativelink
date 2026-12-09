@@ -4,10 +4,10 @@
   Hosts: CEP 11+ (2022 releases and later). Checked on Ae 27.0, Ai 31.0 and Ps 28.0, which all ship CEP 12 (CSXS 12).
   Unsigned: panels/install.sh links this folder into the CEP extensions folder and turns on PlayerDebugMode.
 -->
-<ExtensionManifest Version="7.0" ExtensionBundleId="creativelink.panel" ExtensionBundleVersion="1.0.2" ExtensionBundleName="CreativeLink"
+<ExtensionManifest Version="7.0" ExtensionBundleId="creativelink.panel" ExtensionBundleVersion="1.0.3" ExtensionBundleName="CreativeLink"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <ExtensionList>
-    <Extension Id="creativelink.panel.main" Version="1.0.2" />
+    <Extension Id="creativelink.panel.main" Version="1.0.3" />
   </ExtensionList>
   <ExecutionEnvironment>
     <HostList>

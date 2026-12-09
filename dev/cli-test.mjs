@@ -118,7 +118,7 @@ describe("Figma transfers through the hub", () => {
         );
       }
     };
-    plugin.send(JSON.stringify({ type: "hello", app: "figma", name: "CLI test", version: "1.0.2" }));
+    plugin.send(JSON.stringify({ type: "hello", app: "figma", name: "CLI test", version: "1.0.3" }));
     const r = await cli(["figma2ps"], { CREATIVELINK_PORT: String(TEST_PORT) });
     assert.equal(r.code, 0, r.stderr);
     assert.match(r.stdout, /^Figma -> Photoshop: 1 layer\(s\) \(0 shape, 0 text, 1 image, 0 group\) in \d+\.\ds\n$/);

@@ -3,7 +3,7 @@
 import { EventEmitter } from "node:events";
 import { creativelinkError, PLUGIN_HINT } from "../transfer.mjs";
 
-export const PROTOCOL_VERSION = "1.0.2";
+export const PROTOCOL_VERSION = "1.0.3";
 const PING_MS = 20_000;
 
 /**

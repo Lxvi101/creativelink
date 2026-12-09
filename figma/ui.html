@@ -158,11 +158,11 @@
   "use strict";
 
   // Hub ⇄ plugin bridge: docs/ARCHITECTURE.md, "Figma bridge protocol".
-  var WS_URL = window.CREATIVELINK_WS_URL || "ws://127.0.0.1:61813/ws";
+  var WS_URL = window.CREATIVELINK_WS_URL || "ws://localhost:61813/ws";
   var RECONNECT_MS = window.CREATIVELINK_RECONNECT_MS || 1500;
   var COMMAND_TIMEOUT_MS = window.CREATIVELINK_COMMAND_TIMEOUT_MS || 180000;
   var MAX_MESSAGE = window.CREATIVELINK_MAX_MESSAGE || 250 * 1024 * 1024; // the hub accepts up to 256 MB per message
-  var VERSION = "1.0.2";
+  var VERSION = "1.0.3";
   var APPS = { ae: "After Effects", ai: "Illustrator", ps: "Photoshop" };
   var KINDS = ["layers", "raster", "artboard", "guides", "swatches"];
   var GROUP_MODES = ["merge", "split", "single"];

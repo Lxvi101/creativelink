@@ -183,7 +183,7 @@ async function fakePlugin(port, name = "Test file", handlers = {}) {
       if (answer !== undefined) ws.send(JSON.stringify({ type: "response", id: m.id, ...answer }));
     }
   });
-  ws.send(JSON.stringify({ type: "hello", app: "figma", name, version: "1.0.2" }));
+  ws.send(JSON.stringify({ type: "hello", app: "figma", name, version: "1.0.3" }));
   await waitFor(() => inbox.find((m) => m.type === "welcome"), 2000, "welcome");
   return {
     ws,

@@ -1,6 +1,6 @@
 {
   "name": "creativelink",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Move artwork between Illustrator, Photoshop, After Effects and Figma as native, editable layers",
   "type": "module",
   "bin": {

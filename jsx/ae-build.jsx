@@ -1333,8 +1333,42 @@ function hasBoolean(n) {
   return !!(n.boolean && n.boolean.operands && n.boolean.operands.length);
 }
 
+// A fill/stroke blend mode in Ae only blends with what sits under it inside the same shape layer, so on a
+// layer of its own it does nothing. When every paint shares one blend mode, move it to the layer.
+function liftPaintBlend(n) {
+  if (n.blendMode && n.blendMode !== "normal" && n.blendMode !== "passThrough") return n;
+  var paints = [], i, mode = null;
+  for (i = 0; i < (n.fills || []).length; i++) paints.push(n.fills[i]);
+  for (i = 0; i < (n.strokes || []).length; i++) paints.push(n.strokes[i].paint || {});
+  if (!paints.length) return n;
+  for (i = 0; i < paints.length; i++) {
+    var m = paints[i].blendMode || "normal";
+    if (mode === null) mode = m;
+    else if (m !== mode) return n;
+  }
+  if (mode === "normal") return n;
+  var out = {}, k;
+  for (k in n) if (n.hasOwnProperty(k)) out[k] = n[k];
+  var strip = function (p) {
+    var c = {}, q;
+    for (q in p) if (p.hasOwnProperty(q) && q !== "blendMode") c[q] = p[q];
+    return c;
+  };
+  out.fills = [];
+  for (i = 0; i < (n.fills || []).length; i++) out.fills.push(strip(n.fills[i]));
+  out.strokes = [];
+  for (i = 0; i < (n.strokes || []).length; i++) {
+    var st = strip(n.strokes[i]);
+    if (n.strokes[i].paint) st.paint = strip(n.strokes[i].paint);
+    out.strokes.push(st);
+  }
+  out.blendMode = mode;
+  return out;
+}
+
 function buildShapeLayer(n, ctx) {
   if ((!n.subpaths || !n.subpaths.length) && !hasBoolean(n)) return null;
+  n = liftPaintBlend(n);
   var comp = ctx.comp;
   var hint = usableHint(n);
   var layer = comp.layers.addShape();
@@ -2355,8 +2389,8 @@ function buildImage(n, ctx) {
 }
 
 // Image `fit` (SCHEMA.md): the original image scaled and placed by mode, with true cover/contain maths
-// clipped to the frame by a crop matte when it leaves it. Returns the
-// crop matte layer or null.
+// clipped to the frame by a layer mask when it leaves it. Returns null (kept for callers that took a
+// crop matte layer).
 function placeFitted(layer, item, n, comp) {
   var fit = n.fit;
   var iw = item.width,
@@ -2422,13 +2456,16 @@ function placeFitted(layer, item, n, comp) {
     var q = aeMatApply(Rc, corners[k][0], corners[k][1]);
     box.push([q[0], q[1], q[0], q[1], q[0], q[1]]);
   }
-  var crop = buildMatteLayer([{ closed: true, op: "add", points: box }], (n.name || "Image") + " crop", comp);
-  if (crop) {
-    try {
-      crop.parent = layer; // moving the image moves its frame
-    } catch (e) {}
-  }
-  return crop;
+  // The frame becomes a mask on the image layer itself, not a crop matte layer: a track matte layer's own
+  // track matte is ignored by After Effects, so a crop matte would drop the clip of a masked group.
+  var placed = aeMatMul(aeMatTranslate(centre[0], centre[1]), aeMatMul(aeMatRotate(info.rotation), aeMatMul(aeMatScale(info.sx, info.sy), aeMatTranslate(-iw / 2, -ih / 2))));
+  var toLayer = aeMatInvert(placed);
+  if (!toLayer) return null;
+  var mask = layer.property("ADBE Mask Parade").addProperty("ADBE Mask Atom");
+  mask.name = "Frame";
+  mask.maskMode = MaskMode.ADD;
+  mask.property("ADBE Mask Shape").setValue(makeShape({ closed: true, points: box }, toLayer));
+  return null;
 }
 
 // Figma image adjustments (-1…1). Saturation, contrast and exposure map directly;

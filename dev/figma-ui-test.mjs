@@ -173,21 +173,21 @@ const ui = loadUi(`ws://127.0.0.1:${port}/ws`, { CREATIVELINK_MAX_MESSAGE: 4096 
 ok(same(ui.toMain[0], { type: "ready" }), "UI asks the main thread for the file name on load");
 ok(ui.$("hub").textContent === "Looking for the CreativeLink hub" && ui.$("send-ae").disabled, "starts disconnected with buttons disabled");
 
-ui.fromMain({ type: "init", name: "Poster.fig", version: "1.0.2" });
+ui.fromMain({ type: "init", name: "Poster.fig", version: "1.0.3" });
 await sleep(1700); // nothing listening yet: the client keeps retrying
 const hub = await startHub(port);
 const t0 = Date.now();
 await waitFor(() => hub.clients.length === 1, 3000, "the UI to connect");
 const c = hub.clients[0];
 ok(Date.now() - t0 <= 1700, `connects within one 1.5 s retry once the hub starts (${Date.now() - t0} ms)`);
-ok(same(await nextMessage(c), { type: "hello", app: "figma", name: "Poster.fig", version: "1.0.2" }), "sends hello with the file name");
+ok(same(await nextMessage(c), { type: "hello", app: "figma", name: "Poster.fig", version: "1.0.3" }), "sends hello with the file name");
 
-c.send({ type: "welcome", version: "1.0.2" });
+c.send({ type: "welcome", version: "1.0.3" });
 c.send({ type: "apps", apps: { ai: { running: true }, ps: { running: false }, ae: { running: true }, figma: { connected: true, name: "Poster.fig" } } });
 await waitFor(() => ui.$("hub").textContent === "Connected to CreativeLink" && ui.$("send-ps").disabled, 2000, "apps render");
 ok(!ui.$("send-ae").disabled && !ui.$("pull-ai").disabled && ui.$("send-ps").disabled, "app status drives the buttons (Ps not running)");
 ok(ui.$("dot-ae").className === "dot on" && ui.$("dot-ps").className === "dot", "app dots");
-ok(ui.logText().some((l) => /Connected to the CreativeLink hub 1\.0\.2/.test(l)), "welcome is logged");
+ok(ui.logText().some((l) => /Connected to the CreativeLink hub 1\.0\.3/.test(l)), "welcome is logged");
 
 // hub → plugin request relayed to the main thread and the response relayed back
 c.send({ type: "request", id: "r1", op: "read", args: { what: "layers", rasterScale: 2 } });
@@ -301,7 +301,7 @@ await waitFor(() => hub.clients.length === 2, 4000, "reconnect");
 const gap = Date.now() - dropped;
 ok(gap >= 1400 && gap < 2600, `reconnects about 1.5 s after a drop (${gap} ms)`);
 ok(ui.logText().some((l) => /Lost the connection/.test(l)), "the drop is logged once");
-ok(same(await nextMessage(hub.clients[1]), { type: "hello", app: "figma", name: "Poster v2.fig", version: "1.0.2" }), "hello again after reconnecting");
+ok(same(await nextMessage(hub.clients[1]), { type: "hello", app: "figma", name: "Poster v2.fig", version: "1.0.3" }), "hello again after reconnecting");
 hub.clients[1].send({ type: "apps", apps: { ai: { running: true }, ps: { running: true }, ae: { running: true } } });
 await waitFor(() => !ui.$("send-ps").disabled, 2000, "buttons back");
 ok(!ui.$("send-ae").disabled, "the pending command was cleared by the drop");

@@ -2,7 +2,7 @@
   "manifestVersion": 5,
   "id": "creativelink.photoshop",
   "name": "CreativeLink",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "main": "index.html",
   "host": {
     "app": "PS",

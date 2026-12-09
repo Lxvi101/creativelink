@@ -9,7 +9,7 @@
  * MIT licence.
  */
 
-var CREATIVELINK_VERSION = "1.0.2";
+var CREATIVELINK_VERSION = "1.0.3";
 var CREATIVELINK_FORMAT = "creativelink/2";
 var MAX_IMAGE_SIDE = 4096; // figma.createImage refuses larger images
 var KAPPA = 0.5522847498307936; // cubic handle length for a quarter circle
@@ -1248,7 +1248,7 @@ async function renderFills(node, M, w, h, ctx, baseName, paints) {
 }
 
 // The original encoded bytes behind an image hash, as { data, ext, width, height }, or null. Formats
-// other apps can't import (WebP, HEIC, AVIF…) are re-encoded as PNG at their pixel size.
+// other apps can't read (WebP, HEIC, AVIF…) are re-encoded as PNG at their pixel size.
 async function originalImage(hash, ctx) {
   if (hash in ctx.images) return ctx.images[hash];
   var out = null;

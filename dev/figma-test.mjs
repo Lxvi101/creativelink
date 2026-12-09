@@ -17,6 +17,20 @@ const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
 const j = (v) => JSON.parse(JSON.stringify(v)); // strip vm-realm prototypes
 
+test("Figma's sandbox accepts the plugin code and manifest", async () => {
+  const { readFileSync } = await import("node:fs");
+  // Figma (SES) refuses code that merely looks like a dynamic import, even inside a comment.
+  const code = readFileSync(CODE, "utf8");
+  const bad = code.split("\n").findIndex((l) => /(^|[^.])\bimport\s*(\(|\/[/*])/.test(l));
+  ok(bad < 0, `code.js line ${bad + 1} looks like an import expression`);
+  ok(!/<!--|-->/.test(code), "code.js has an HTML comment token");
+  // Figma only takes domain names, and localhost only under devAllowedDomains.
+  const m = JSON.parse(readFileSync(join(ROOT, "figma", "manifest.json"), "utf8"));
+  const urls = [...(m.networkAccess.allowedDomains || []), ...(m.networkAccess.devAllowedDomains || [])];
+  ok(!urls.some((u) => /\d+\.\d+\.\d+\.\d+/.test(u)), "no IP addresses in the manifest");
+  ok(!(m.networkAccess.allowedDomains || []).some((u) => /localhost/.test(u)), "localhost only in devAllowedDomains");
+});
+
 function ok(cond, msg) {
   if (!cond) throw new Error(msg || "assertion failed");
 }
@@ -1292,7 +1306,7 @@ test("dispatch: ready → init, requests answered in order, errors reported", as
   const send = (m) => figma.ui.onmessage(m);
   send({ type: "ready" });
   const init = uiOut.filter((m) => m.type === "init").pop();
-  eq([init.name, init.version], ["Poster.fig", "1.0.2"]);
+  eq([init.name, init.version], ["Poster.fig", "1.0.3"]);
 
   page.selection = [];
   await send({ type: "request", id: "r1", op: "read", args: { what: "layers" } });
