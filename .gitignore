@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+dist/
+panels/dist/
+panels/cep/local.json
+panels/cep/.debug

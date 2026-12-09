@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CreativeLink</title>
+<style>
+  :root {
+    --bg: var(--figma-color-bg, #ffffff);
+    --bg2: var(--figma-color-bg-secondary, #f5f5f5);
+    --hover: var(--figma-color-bg-hover, #ebebeb);
+    --text: var(--figma-color-text, #1e1e1e);
+    --muted: var(--figma-color-text-secondary, #757575);
+    --faint: var(--figma-color-text-tertiary, #b3b3b3);
+    --border: var(--figma-color-border, #e6e6e6);
+    --brand: var(--figma-color-bg-brand, #0d99ff);
+    --onbrand: var(--figma-color-text-onbrand, #ffffff);
+    --ok: var(--figma-color-icon-success, #14ae5c);
+    --warn: var(--figma-color-text-warning, #b86200);
+    --danger: var(--figma-color-text-danger, #dc3412);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: flex; flex-direction: column;
+    font: 11px/16px Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  header { padding: 10px 12px 8px; border-bottom: 1px solid var(--border); position: relative; }
+  .line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: none; }
+  .dot.on { background: var(--ok); }
+  .dot.wait { background: var(--warn); }
+  #hub { font-weight: 600; white-space: nowrap; }
+  #file { margin-left: auto; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 55%; }
+  #apps { margin-top: 6px; gap: 12px; color: var(--muted); }
+  #apps button {
+    display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; padding: 0;
+    font: inherit; color: var(--muted); cursor: default;
+  }
+  #apps button:hover:not(:disabled) { color: var(--text); }
+  #hint { margin-top: 6px; color: var(--muted); }
+  #hint code { font: 10px/14px ui-monospace, Menlo, monospace; background: var(--bg2); padding: 0 3px; border-radius: 3px; }
+  #busy { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; overflow: hidden; visibility: hidden; }
+  #busy.on { visibility: visible; }
+  #busy::before {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 35%; background: var(--brand);
+    animation: slide 1.1s ease-in-out infinite;
+  }
+  @keyframes slide { from { left: -35%; } to { left: 100%; } }
+  main { padding: 10px 12px 8px; display: grid; gap: 8px; }
+  .seg { display: flex; background: var(--bg2); border-radius: 6px; padding: 2px; }
+  .seg button {
+    flex: 1; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 10.5px;
+    padding: 3px 0; border-radius: 4px; cursor: default;
+  }
+  .seg button[aria-pressed="true"] { background: var(--bg); color: var(--text); font-weight: 600; box-shadow: 0 0 0 1px var(--border); }
+  .row { display: grid; grid-template-columns: 1fr repeat(3, 44px); align-items: center; gap: 4px; }
+  .row .label { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .label b { color: var(--text); font-weight: 500; }
+  .app {
+    height: 24px; border: 1px solid var(--border); border-radius: 5px; background: var(--bg);
+    color: var(--text); font: inherit; font-weight: 600; cursor: default;
+  }
+  .app:hover:not(:disabled) { background: var(--hover); }
+  .app:active:not(:disabled) { background: var(--brand); color: var(--onbrand); border-color: var(--brand); }
+  .app:disabled { color: var(--faint); }
+  .row2 { display: grid; grid-template-columns: 1fr 140px; align-items: center; gap: 4px; }
+  .row2 .label { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row2.dim { opacity: 0.45; }
+  .link { justify-self: start; border: 0; background: none; color: var(--muted); font: inherit; padding: 0; cursor: default; }
+  .link:hover { color: var(--text); }
+  #settings { display: grid; gap: 7px; padding: 8px; border: 1px solid var(--border); border-radius: 6px; }
+  .toggle {
+    position: relative; display: flex; align-items: center; gap: 8px; border: 0; background: none;
+    color: var(--text); font: inherit; padding: 0; text-align: left; cursor: default;
+  }
+  .toggle::before {
+    content: ""; flex: none; width: 24px; height: 14px; border-radius: 7px; background: var(--faint);
+    transition: background 0.15s;
+  }
+  .toggle::after {
+    content: ""; position: absolute; left: 2px; top: 50%; width: 10px; height: 10px; margin-top: -5px;
+    border-radius: 50%; background: #fff; transition: transform 0.15s;
+  }
+  .toggle[aria-checked="true"]::before { background: var(--brand); }
+  .toggle[aria-checked="true"]::after { transform: translateX(10px); }
+  #log {
+    flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 6px 12px 10px; list-style: none;
+    border-top: 1px solid var(--border); font-size: 10.5px; line-height: 15px;
+  }
+  #log li { display: flex; gap: 6px; padding: 1px 0; }
+  #log time { color: var(--faint); flex: none; font-variant-numeric: tabular-nums; }
+  #log .warn span { color: var(--warn); }
+  #log .error span { color: var(--danger); }
+  #log .ok span { color: var(--text); }
+  #log .info span { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div class="line"><span id="dot" class="dot wait"></span><span id="hub">Looking for the CreativeLink hub</span><span id="file"></span></div>
+  <div id="apps" class="line">
+    <button id="front-ai" title="Illustrator"><i id="dot-ai" class="dot"></i>Ai</button>
+    <button id="front-ps" title="Photoshop"><i id="dot-ps" class="dot"></i>Ps</button>
+    <button id="front-ae" title="After Effects"><i id="dot-ae" class="dot"></i>Ae</button>
+  </div>
+  <div id="hint">Start it with <code>creativelink hub</code> in a terminal.</div>
+  <div id="busy"></div>
+</header>
+<main>
+  <div class="seg" role="group" aria-label="What to transfer">
+    <button id="what-layers" aria-pressed="true" title="Editable layers">Layers</button>
+    <button id="what-raster" aria-pressed="false" title="Layers as images">Raster</button>
+    <button id="what-artboard" aria-pressed="false" title="Frame / artboard / comp size and background">Artboard</button>
+    <button id="what-guides" aria-pressed="false" title="Guides">Guides</button>
+    <button id="what-swatches" aria-pressed="false" title="Swatches / paint styles">Swatches</button>
+  </div>
+  <div class="row">
+    <span class="label" id="send-label">Send selection to</span>
+    <button class="app" id="send-ae" title="Send to After Effects">Ae</button>
+    <button class="app" id="send-ai" title="Send to Illustrator">Ai</button>
+    <button class="app" id="send-ps" title="Send to Photoshop">Ps</button>
+  </div>
+  <div class="row">
+    <span class="label">Pull from</span>
+    <button class="app" id="pull-ae" title="Pull from After Effects">Ae</button>
+    <button class="app" id="pull-ai" title="Pull from Illustrator">Ai</button>
+    <button class="app" id="pull-ps" title="Pull from Photoshop">Ps</button>
+  </div>
+  <div class="row2" id="ae-mode">
+    <span class="label" title="How layers sent to After Effects are built">Ae layers</span>
+    <div class="seg" role="group" aria-label="After Effects layers">
+      <button id="mode-merge" aria-pressed="true" title="Merge: one shape layer per top-level group">Merge</button>
+      <button id="mode-split" aria-pressed="false" title="Split: one layer per shape, groups as parent nulls">Split</button>
+      <button id="mode-single" aria-pressed="false" title="Single: everything in one shape layer">Single</button>
+    </div>
+  </div>
+  <button class="link" id="settings-toggle" aria-expanded="false" aria-controls="settings">Settings</button>
+  <section id="settings" style="display: none">
+    <button class="toggle" id="set-comps" role="switch" aria-checked="false" title="Nested frames, components and instances become precomps; instances of one component share one precomp">Figma frames to Ae precomps</button>
+    <div class="row2">
+      <span class="label" title="Resolution of the images CreativeLink renders">Export scale</span>
+      <div class="seg" role="group" aria-label="Export scale">
+        <button id="scale-1" aria-pressed="false">1&times;</button>
+        <button id="scale-2" aria-pressed="true">2&times;</button>
+        <button id="scale-3" aria-pressed="false">3&times;</button>
+        <button id="scale-4" aria-pressed="false">4&times;</button>
+      </div>
+    </div>
+    <button class="toggle" id="set-switch" role="switch" aria-checked="true">Switch to the target app after sending</button>
+    <button class="toggle" id="set-flatten" role="switch" aria-checked="true" title="Off: one image per selected item">Raster: one image of the whole selection</button>
+  </section>
+</main>
+<ol id="log" aria-live="polite"></ol>
+<script>
+(function () {
+  "use strict";
+
+  // Hub ⇄ plugin bridge: docs/ARCHITECTURE.md, "Figma bridge protocol".
+  var WS_URL = window.CREATIVELINK_WS_URL || "ws://127.0.0.1:61813/ws";
+  var RECONNECT_MS = window.CREATIVELINK_RECONNECT_MS || 1500;
+  var COMMAND_TIMEOUT_MS = window.CREATIVELINK_COMMAND_TIMEOUT_MS || 180000;
+  var MAX_MESSAGE = window.CREATIVELINK_MAX_MESSAGE || 250 * 1024 * 1024; // the hub accepts up to 256 MB per message
+  var VERSION = "1.0.2";
+  var APPS = { ae: "After Effects", ai: "Illustrator", ps: "Photoshop" };
+  var KINDS = ["layers", "raster", "artboard", "guides", "swatches"];
+  var GROUP_MODES = ["merge", "split", "single"];
+  var SCALES = [1, 2, 3, 4];
+  // defaults: group mode merge, frames not precomposed, export scale 2,
+  // switch to the target app on, and rasterize = one image of the selection. Stored with figma.clientStorage
+  // by the main thread (it arrives with "init"; changes go back as "settings").
+  var DEFAULT_SETTINGS = { groupMode: "merge", comps: false, scale: 2, switch: true, flatten: true };
+  // What each app can read (pull sources); see the support matrix.
+  var READABLE = {
+    ae: { layers: 1, raster: 1, artboard: 1, guides: 1 },
+    ai: { layers: 1, raster: 1, artboard: 1, guides: 1, swatches: 1 },
+    ps: { layers: 1, raster: 1, artboard: 1, guides: 1, swatches: 1 },
+  };
+
+  var state = {
+    ws: null,
+    connected: false,
+    lostLogged: false,
+    retry: null,
+    fileName: null,
+    apps: null,
+    what: "layers",
+    selection: 0,
+    settings: mergeSettings(null),
+    showSettings: false,
+    pending: {}, // command id → { label, timer }
+    requests: 0, // hub requests the main thread is working on
+    seq: 0,
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  // Defaults overlaid with whatever valid values `saved` holds.
+  function mergeSettings(saved) {
+    var out = {};
+    for (var k in DEFAULT_SETTINGS) out[k] = DEFAULT_SETTINGS[k];
+    if (!saved || typeof saved !== "object") return out;
+    if (GROUP_MODES.indexOf(saved.groupMode) >= 0) out.groupMode = saved.groupMode;
+    if (SCALES.indexOf(saved.scale) >= 0) out.scale = saved.scale;
+    ["comps", "switch", "flatten"].forEach(function (k) {
+      if (typeof saved[k] === "boolean") out[k] = saved[k];
+    });
+    return out;
+  }
+
+  function setSetting(key, value) {
+    state.settings[key] = value;
+    toMain({ type: "settings", settings: state.settings });
+    render();
+  }
+
+  function toMain(msg) {
+    parent.postMessage({ pluginMessage: msg }, "*");
+  }
+
+  // Transfers in flight (app switches don't lock the buttons).
+  function pendingCount() {
+    var n = 0;
+    for (var k in state.pending) if (!state.pending[k].quiet) n++;
+    return n;
+  }
+
+  // --- log ------------------------------------------------------------------------------------
+
+  function log(level, text) {
+    var list = $("log");
+    var li = document.createElement("li");
+    li.className = level;
+    var t = document.createElement("time");
+    var d = new Date();
+    t.textContent = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+    var s = document.createElement("span");
+    s.textContent = text;
+    li.appendChild(t);
+    li.appendChild(s);
+    list.appendChild(li);
+    while (list.childNodes.length > 80) list.removeChild(list.firstChild);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function notify(text, isError) {
+    toMain({ type: "notify", text: text, error: !!isError });
+  }
+
+  // --- rendering ------------------------------------------------------------------------------
+
+  function render() {
+    var dot = $("dot");
+    dot.className = "dot " + (state.connected ? "on" : "wait");
+    $("hub").textContent = state.connected ? "Connected to CreativeLink" : "Looking for the CreativeLink hub";
+    $("file").textContent = state.fileName || "";
+    $("file").title = state.fileName || "";
+    $("hint").style.display = state.connected ? "none" : "";
+    $("busy").className = pendingCount() || state.requests ? "on" : "";
+    $("send-label").textContent = state.selection ? "Send selection (" + state.selection + ") to" : "Send selection to";
+    for (var key in APPS) {
+      var info = state.apps && state.apps[key];
+      var running = !state.apps || !!(info && info.running);
+      var d = $("dot-" + key);
+      d.className = "dot" + (state.connected && state.apps && running ? " on" : "");
+      var front = $("front-" + key);
+      front.disabled = !(state.connected && state.apps && running);
+      front.title = APPS[key] + (state.apps ? (running ? " is running; click to bring it to the front" : " is not running") : "");
+      var idle = state.connected && running && !pendingCount();
+      $("send-" + key).disabled = !idle;
+      $("pull-" + key).disabled = !idle || !READABLE[key][state.what];
+    }
+    for (var i = 0; i < KINDS.length; i++) {
+      $("what-" + KINDS[i]).setAttribute("aria-pressed", KINDS[i] === state.what ? "true" : "false");
+    }
+    var st = state.settings;
+    $("ae-mode").className = "row2" + (state.what === "layers" || state.what === "raster" ? "" : " dim");
+    for (var m = 0; m < GROUP_MODES.length; m++) {
+      $("mode-" + GROUP_MODES[m]).setAttribute("aria-pressed", GROUP_MODES[m] === st.groupMode ? "true" : "false");
+    }
+    for (var sc = 0; sc < SCALES.length; sc++) {
+      $("scale-" + SCALES[sc]).setAttribute("aria-pressed", SCALES[sc] === st.scale ? "true" : "false");
+    }
+    $("set-comps").setAttribute("aria-checked", st.comps ? "true" : "false");
+    $("set-switch").setAttribute("aria-checked", st.switch ? "true" : "false");
+    $("set-flatten").setAttribute("aria-checked", st.flatten ? "true" : "false");
+    $("settings").style.display = state.showSettings ? "" : "none";
+    $("settings-toggle").setAttribute("aria-expanded", state.showSettings ? "true" : "false");
+    $("settings-toggle").textContent = state.showSettings ? "Hide settings" : "Settings";
+  }
+
+  // --- socket ---------------------------------------------------------------------------------
+
+  function sendJson(obj) {
+    var ws = state.ws;
+    if (!ws || ws.readyState !== 1) return false;
+    var text = JSON.stringify(obj);
+    if (text.length > MAX_MESSAGE && obj.type === "response") {
+      text = JSON.stringify({
+        type: "response",
+        id: obj.id,
+        ok: false,
+        error: { code: "TOO_LARGE", message: "The result is " + Math.round(text.length / 1048576) + " MB; try a lower raster scale or a smaller selection." },
+      });
+      log("error", "Result too large to send (" + Math.round(text.length / 1048576) + " MB).");
+    }
+    ws.send(text);
+    return true;
+  }
+
+  function hello() {
+    sendJson({ type: "hello", app: "figma", name: state.fileName || "Untitled", version: VERSION });
+  }
+
+  function scheduleReconnect() {
+    if (state.retry) return;
+    state.retry = setTimeout(function () {
+      state.retry = null;
+      connect();
+    }, RECONNECT_MS);
+  }
+
+  function connect() {
+    if (state.ws) return;
+    var ws;
+    try {
+      ws = new WebSocket(WS_URL);
+    } catch (e) {
+      scheduleReconnect();
+      return;
+    }
+    state.ws = ws;
+    ws.onopen = function () {
+      state.connected = true;
+      state.lostLogged = false;
+      hello();
+      render();
+    };
+    ws.onmessage = function (ev) {
+      var msg;
+      try {
+        msg = JSON.parse(typeof ev.data === "string" ? ev.data : String(ev.data));
+      } catch (e) {
+        log("warn", "Ignored a message that isn't JSON.");
+        return;
+      }
+      onHubMessage(msg);
+    };
+    // onclose normally follows; some WebSocket implementations (Node 22) report a refused connection with
+    // onerror only, so a socket that never opened is treated as closed after a moment
+    ws.onerror = function () {
+      setTimeout(function () {
+        if (state.ws === ws && ws.readyState !== 1 && ws.onclose) ws.onclose();
+      }, 250);
+    };
+    ws.onclose = function () {
+      if (state.ws !== ws) return; // already handled (onerror without onclose), or an older socket
+      var was = state.connected;
+      state.ws = null;
+      state.connected = false;
+      state.apps = null;
+      for (var id in state.pending) {
+        clearTimeout(state.pending[id].timer);
+        delete state.pending[id];
+      }
+      if (was && !state.lostLogged) {
+        state.lostLogged = true;
+        log("error", "Lost the connection to the hub; reconnecting.");
+      }
+      render();
+      scheduleReconnect();
+    };
+  }
+
+  function describeRequest(msg) {
+    if (msg.op === "read") {
+      var a = msg.args || {};
+      return "Reading " + (a.raster ? "a raster of the selection" : a.what || "layers") + " for the hub";
+    }
+    if (msg.op === "build") {
+      var d = msg.doc || {};
+      var n = d.nodes ? d.nodes.length : 0;
+      return "Building " + (d.kind || "layers") + (n ? " (" + n + " top-level)" : "") + (d.source ? " from " + d.source : "");
+    }
+    return "Hub request " + msg.op;
+  }
+
+  function onHubMessage(msg) {
+    if (!msg || typeof msg !== "object") return;
+    if (msg.type === "welcome") {
+      log("info", "Connected to the CreativeLink hub" + (msg.version ? " " + msg.version : "") + ".");
+    } else if (msg.type === "apps") {
+      state.apps = msg.apps || {};
+      render();
+    } else if (msg.type === "request") {
+      state.requests++;
+      log("info", describeRequest(msg) + "…");
+      render();
+      toMain({ type: "request", id: msg.id, op: msg.op, args: msg.args || {}, doc: msg.doc, quiet: pendingCount() > 0 });
+    } else if (msg.type === "result") {
+      var p = state.pending[msg.id];
+      if (p) {
+        clearTimeout(p.timer);
+        delete state.pending[msg.id];
+      }
+      if (p && p.quiet && msg.ok) {
+        render();
+        return;
+      }
+      if (msg.ok) {
+        var summary = msg.summary || (p ? p.label + ": done" : "Done");
+        log("ok", summary);
+        notify(summary, false);
+      } else {
+        var err = (msg.error && (msg.error.message || msg.error.code)) || "The transfer failed.";
+        log("error", err);
+        notify(err, true);
+      }
+      var warnings = msg.warnings || [];
+      for (var i = 0; i < Math.min(warnings.length, 6); i++) log("warn", String(warnings[i]));
+      if (warnings.length > 6) log("warn", "…and " + (warnings.length - 6) + " more warnings.");
+      render();
+    } else if (msg.type === "status") {
+      var level = msg.level === "error" || msg.level === "warn" ? msg.level : "info";
+      log(level, String(msg.text || ""));
+      if (level !== "info") notify(String(msg.text || ""), level === "error");
+    }
+  }
+
+  // --- commands -------------------------------------------------------------------------------
+
+  // A transfer carries the window's settings: export scale and flatten for layers, the Ae group mode
+  // and precomp setting for layers sent to After Effects, and the app switch for sends.
+  function command(dir, app) {
+    if (!state.connected) return;
+    var st = state.settings;
+    var raster = state.what === "raster";
+    var what = raster ? "layers" : state.what;
+    var msg = {
+      type: "command",
+      action: "transfer",
+      from: dir === "send" ? "figma" : app,
+      to: dir === "send" ? app : "figma",
+      what: what,
+      raster: raster,
+    };
+    if (what === "layers") msg.scale = st.scale;
+    if (raster && st.flatten) msg.flatten = true;
+    if (dir === "send" && app === "ae" && what === "layers") {
+      msg.groupMode = st.groupMode;
+      msg.comps = st.comps;
+    }
+    if (dir === "send") msg.switch = st.switch;
+    var mode = dir === "send" && app === "ae" && what === "layers" ? " (" + st.groupMode + ")" : "";
+    var label = (dir === "send" ? "Send " + state.what + " to " : "Pull " + state.what + " from ") + APPS[app] + mode;
+    track(msg, label, false);
+  }
+
+  // the app switch: bring an Adobe app to the front.
+  function bringToFront(app) {
+    if (!state.connected) return;
+    track({ type: "command", action: "switch", to: app }, "Bring " + APPS[app] + " to the front", true);
+  }
+
+  function track(msg, label, quiet) {
+    var id = "c" + ++state.seq;
+    var out = { type: "command", id: id };
+    for (var k in msg) if (k !== "type") out[k] = msg[k];
+    if (!sendJson(out)) {
+      log("error", "Not connected to the hub.");
+      return;
+    }
+    state.pending[id] = {
+      label: label,
+      quiet: quiet,
+      timer: setTimeout(function () {
+        if (!state.pending[id]) return;
+        delete state.pending[id];
+        log("error", label + ": no answer after " + Math.round(COMMAND_TIMEOUT_MS / 1000) + " s.");
+        render();
+      }, quiet ? Math.min(COMMAND_TIMEOUT_MS, 15000) : COMMAND_TIMEOUT_MS),
+    };
+    if (!quiet) log("info", label + "…");
+    render();
+  }
+
+  // --- messages from the main thread ----------------------------------------------------------
+
+  function downscale(m) {
+    var blob = new Blob([m.bytes], { type: "image/png" });
+    createImageBitmap(blob)
+      .then(function (bmp) {
+        var s = Math.min(1, m.max / Math.max(bmp.width, bmp.height));
+        var c = document.createElement("canvas");
+        c.width = Math.max(1, Math.floor(bmp.width * s));
+        c.height = Math.max(1, Math.floor(bmp.height * s));
+        c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+        return new Promise(function (resolve, reject) {
+          c.toBlob(function (b) { b ? resolve(b) : reject(new Error("PNG encoding failed")); }, "image/png");
+        });
+      })
+      .then(function (b) { return b.arrayBuffer(); })
+      .then(function (buf) { toMain({ type: "ui-reply", id: m.id, bytes: new Uint8Array(buf) }); })
+      .catch(function (e) { toMain({ type: "ui-reply", id: m.id, error: String((e && e.message) || e) }); });
+  }
+
+  window.onmessage = function (ev) {
+    var m = ev.data && ev.data.pluginMessage;
+    if (!m || typeof m !== "object") return;
+    if (m.type === "init") {
+      var renamed = state.fileName !== null && state.fileName !== m.name;
+      state.fileName = m.name;
+      if (m.settings) state.settings = mergeSettings(m.settings);
+      render();
+      if (!state.ws) connect();
+      else if (renamed && state.connected) hello();
+    } else if (m.type === "response") {
+      state.requests = Math.max(0, state.requests - 1);
+      var out = { type: "response", id: m.id, ok: !!m.ok };
+      if (m.ok) out.result = m.result;
+      else out.error = m.error || { code: "SCRIPT_ERROR", message: "Unknown error" };
+      if (!sendJson(out)) log("error", "Finished, but the hub connection was lost before the reply.");
+      render();
+    } else if (m.type === "log") {
+      log(m.level || "info", String(m.text || ""));
+    } else if (m.type === "selection") {
+      state.selection = m.count || 0;
+      render();
+    } else if (m.type === "downscale") {
+      downscale(m);
+    }
+  };
+
+  // --- wiring ---------------------------------------------------------------------------------
+
+  function bind(id, fn) {
+    $(id).addEventListener("click", fn);
+  }
+  KINDS.forEach(function (k) {
+    bind("what-" + k, function () {
+      state.what = k;
+      render();
+    });
+  });
+  Object.keys(APPS).forEach(function (app) {
+    bind("send-" + app, function () { command("send", app); });
+    bind("pull-" + app, function () { command("pull", app); });
+    bind("front-" + app, function () { bringToFront(app); });
+  });
+  GROUP_MODES.forEach(function (mode) {
+    bind("mode-" + mode, function () { setSetting("groupMode", mode); });
+  });
+  SCALES.forEach(function (sc) {
+    bind("scale-" + sc, function () { setSetting("scale", sc); });
+  });
+  ["comps", "switch", "flatten"].forEach(function (k) {
+    bind("set-" + k, function () { setSetting(k, !state.settings[k]); });
+  });
+  bind("settings-toggle", function () {
+    state.showSettings = !state.showSettings;
+    render();
+  });
+
+  render();
+  toMain({ type: "ready" });
+})();
+</script>
+</body>
+</html>

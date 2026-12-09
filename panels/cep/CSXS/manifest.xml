@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  CreativeLink in-app panel (CEP) for After Effects, Illustrator and Photoshop.
+  Hosts: CEP 11+ (2022 releases and later). Checked on Ae 27.0, Ai 31.0 and Ps 28.0, which all ship CEP 12 (CSXS 12).
+  Unsigned: panels/install.sh links this folder into the CEP extensions folder and turns on PlayerDebugMode.
+-->
+<ExtensionManifest Version="7.0" ExtensionBundleId="creativelink.panel" ExtensionBundleVersion="1.0.2" ExtensionBundleName="CreativeLink"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ExtensionList>
+    <Extension Id="creativelink.panel.main" Version="1.0.2" />
+  </ExtensionList>
+  <ExecutionEnvironment>
+    <HostList>
+      <Host Name="AEFT" Version="[22.0,99.9]" />
+      <Host Name="ILST" Version="[26.0,99.9]" />
+      <Host Name="PHXS" Version="[23.0,99.9]" />
+      <Host Name="PHSP" Version="[23.0,99.9]" />
+    </HostList>
+    <LocaleList>
+      <Locale Code="All" />
+    </LocaleList>
+    <RequiredRuntimeList>
+      <RequiredRuntime Name="CSXS" Version="11.0" />
+    </RequiredRuntimeList>
+  </ExecutionEnvironment>
+  <DispatchInfoList>
+    <Extension Id="creativelink.panel.main">
+      <DispatchInfo>
+        <Resources>
+          <MainPath>./index.html</MainPath>
+          <CEFCommandLine>
+            <Parameter>--enable-nodejs</Parameter>
+            <Parameter>--mixed-context</Parameter>
+          </CEFCommandLine>
+        </Resources>
+        <Lifecycle>
+          <AutoVisible>true</AutoVisible>
+        </Lifecycle>
+        <UI>
+          <Type>Panel</Type>
+          <Menu>CreativeLink</Menu>
+          <Geometry>
+            <Size>
+              <Height>640</Height>
+              <Width>280</Width>
+            </Size>
+            <MinSize>
+              <Height>160</Height>
+              <Width>200</Width>
+            </MinSize>
+            <MaxSize>
+              <Height>4000</Height>
+              <Width>1600</Width>
+            </MaxSize>
+          </Geometry>
+        </UI>
+      </DispatchInfo>
+    </Extension>
+  </DispatchInfoList>
+</ExtensionManifest>

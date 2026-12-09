@@ -1,0 +1,54 @@
+{
+  "name": "creativelink",
+  "version": "1.0.2",
+  "description": "Move artwork between Illustrator, Photoshop, After Effects and Figma as native, editable layers",
+  "type": "module",
+  "bin": {
+    "creativelink": "bin/creativelink.mjs"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "SCHEMA.md",
+    "bin",
+    "docs",
+    "extras",
+    "figma",
+    "install.sh",
+    "jsx",
+    "panels",
+    "src",
+    "web"
+  ],
+  "scripts": {
+    "hub": "node bin/creativelink.mjs hub",
+    "test": "node dev/hub-test.mjs && node dev/cli-test.mjs && node --test dev/settings-test.mjs && node dev/common-test.mjs && node dev/gradients-test.mjs && node dev/figma-test.mjs && node dev/figma-ui-test.mjs && node dev/web-panel-test.mjs && node dev/panels-test.mjs && node --test dev/update-test.mjs",
+    "release": "node scripts/build-release.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "os": [
+    "darwin"
+  ],
+  "keywords": [
+    "illustrator",
+    "photoshop",
+    "after-effects",
+    "figma",
+    "extendscript",
+    "adobe",
+    "vector",
+    "design-tools"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Lxvi101/creativelink.git"
+  },
+  "homepage": "https://github.com/Lxvi101/creativelink",
+  "bugs": "https://github.com/Lxvi101/creativelink/issues",
+  "creativelink": {
+    "repo": "Lxvi101/creativelink"
+  }
+}

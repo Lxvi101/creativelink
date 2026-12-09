@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { color: var(--uxp-host-text-color); background: var(--uxp-host-background-color); font-size: var(--uxp-host-font-size, 12px); padding: 8px; margin: 0; }
+  .row { display: flex; flex-direction: row; align-items: center; }
+  .grow { flex: 1; }
+  .muted { color: var(--uxp-host-text-color-secondary); }
+  .dot { width: 8px; height: 8px; border-radius: 4px; background-color: #888; margin-right: 6px; }
+  .dot.on { background-color: #2fb36a; }
+  .dot.off { background-color: #d94b4b; }
+  .card { border: 1px solid var(--uxp-host-border-color); border-radius: 6px; padding: 6px 8px; margin-top: 8px; }
+  .name { font-weight: bold; }
+  .buttons { display: flex; flex-direction: row; flex-wrap: wrap; margin-top: 6px; }
+  .buttons button { flex: 1; margin-right: 4px; }
+  h1 { font-size: 13px; margin: 0; }
+  #status { margin-top: 8px; min-height: 16px; }
+  #status.error { color: #e06666; }
+  #offline { margin-top: 12px; }
+  #offline button { margin-top: 8px; }
+</style>
+</head>
+<body>
+  <div class="row"><h1 class="grow">CreativeLink</h1><div class="dot" id="hub-dot"></div><span id="hub-text" class="muted">Connecting…</span></div>
+  <div id="status"></div>
+  <div id="online">
+    <div id="cards"></div>
+    <label class="row" style="margin-top: 10px"><input type="checkbox" id="flatten"> <span>Rasterize as one image</span></label>
+    <div class="buttons"><button id="open-full">Open full panel</button></div>
+  </div>
+  <div id="offline" style="display: none">
+    <div class="name">CreativeLink isn't running</div>
+    <div class="muted">Start the CreativeLink hub, or run <code>creativelink hub</code> in Terminal.</div>
+    <button id="start" uxp-variant="cta">Start CreativeLink</button>
+  </div>
+  <script src="index.js"></script>
+</body>
+</html>

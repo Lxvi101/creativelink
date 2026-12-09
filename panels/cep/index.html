@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CreativeLink</title>
+<style>
+  :root { --bg: #232323; --text: #e6e6e6; --muted: #9a9a9a; --accent: #7094ff; --accent-text: #0d1020; --err: #ff6f6f; }
+  :root[data-theme="light"] { --bg: #f0f0f0; --text: #1c1c1a; --muted: #6d6d68; --accent: #2f62f5; --accent-text: #ffffff; --err: #cf3c3c; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--text); font: 12px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--bg); }
+  [hidden] { display: none !important; }
+  .screen { box-sizing: border-box; height: 100%; overflow: auto; padding: 16px 14px; display: flex; flex-direction: column; justify-content: center; gap: 10px; text-align: center; }
+  h1 { font-size: 14px; font-weight: 650; margin: 0; }
+  p { margin: 0; }
+  .muted { color: var(--muted); }
+  .error { color: var(--err); overflow-wrap: anywhere; }
+  code { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  button {
+    font: inherit; font-size: 13px; font-weight: 600; align-self: center; min-width: 140px; min-height: 30px; padding: 6px 14px;
+    border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-text); cursor: pointer;
+  }
+  button:disabled { opacity: .6; cursor: progress; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<iframe id="frame" title="CreativeLink" hidden></iframe>
+<div class="screen" id="checking" role="status"><p class="muted">Connecting to CreativeLink…</p></div>
+<div class="screen" id="offline" hidden>
+  <h1>CreativeLink isn't running</h1>
+  <p class="muted" id="offline-text">Start the CreativeLink hub to send artwork between Illustrator, Photoshop, After Effects and Figma.</p>
+  <button type="button" id="start">Start CreativeLink</button>
+  <p class="error" id="start-error" role="alert" hidden></p>
+  <p class="muted">Or run <code>creativelink hub</code> in Terminal.</p>
+</div>
+<script src="js/main.js"></script>
+</body>
+</html>

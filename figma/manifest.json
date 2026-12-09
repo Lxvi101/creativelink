@@ -1,0 +1,13 @@
+{
+  "name": "CreativeLink",
+  "id": "creativelink-dev",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["ws://localhost:61813", "ws://127.0.0.1:61813", "http://localhost:61813"],
+    "reasoning": "CreativeLink talks to its own hub on this computer (127.0.0.1:61813) to exchange layers with Illustrator, Photoshop and After Effects. Nothing leaves the machine."
+  }
+}

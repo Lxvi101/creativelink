@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>CreativeLink</title>
+<style>
+  :root {
+    --bg: #f6f6f4;
+    --surface: #ffffff;
+    --surface-2: #efefec;
+    --border: #e2e2de;
+    --text: #1c1c1a;
+    --muted: #6d6d68;
+    --accent: #2f62f5;
+    --accent-text: #ffffff;
+    --accent-soft: #e8eeff;
+    --ok: #1d9a52;
+    --warn: #a86b00;
+    --err: #cf3c3c;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .05);
+    --ai: #ff9a00; --ai-bg: #330000;
+    --ps: #31a8ff; --ps-bg: #001e36;
+    --ae: #9999ff; --ae-bg: #00005b;
+    --figma: #ffffff; --figma-bg: #1e1e1e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #111112; --surface: #19191b; --surface-2: #222225; --border: #2c2c30;
+      --text: #ececec; --muted: #96969c; --accent: #7094ff; --accent-text: #0d1020; --accent-soft: #1d2540;
+      --ok: #45cf7f; --warn: #e0b04a; --err: #ff6f6f; --shadow: none; --figma-bg: #2c2c2c;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #111112; --surface: #19191b; --surface-2: #222225; --border: #2c2c30;
+    --text: #ececec; --muted: #96969c; --accent: #7094ff; --accent-text: #0d1020; --accent-soft: #1d2540;
+    --ok: #45cf7f; --warn: #e0b04a; --err: #ff6f6f; --shadow: none; --figma-bg: #2c2c2c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 16px 48px; }
+  [hidden] { display: none !important; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  h1 { font-size: 18px; font-weight: 650; letter-spacing: -.01em; margin: 0; display: flex; align-items: center; gap: 8px; }
+  h2 { margin: 0; font-size: 13px; font-weight: 600; }
+  .hub { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; min-width: 0; }
+  .hub span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+  .dot.on { background: var(--ok); }
+  .dot.off { background: var(--err); }
+  .muted { color: var(--muted); }
+  code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+  button { font: inherit; color: inherit; }
+  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .status { margin: 0 0 14px; padding: 7px 10px; border-radius: 8px; background: var(--surface-2); font-size: 13px; overflow-wrap: anywhere; }
+  .status.ok { color: var(--ok); }
+  .status.warned { color: var(--warn); }
+  .status.error { color: var(--err); }
+  .status.pending { color: var(--muted); }
+  .status:empty { display: none; }
+
+  .apps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
+  .app {
+    display: flex; align-items: center; gap: 10px; min-width: 0;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px; box-shadow: var(--shadow);
+  }
+  .app .text { min-width: 0; }
+  .app .name { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app .state { color: var(--muted); font-size: 12px; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app .state .dot { width: 6px; height: 6px; }
+  .badge {
+    width: 28px; height: 28px; border-radius: 7px; flex: none;
+    display: grid; place-items: center; font-weight: 700; font-size: 12px; letter-spacing: -.02em;
+  }
+  .badge.ai { color: var(--ai); background: var(--ai-bg); }
+  .badge.ps { color: var(--ps); background: var(--ps-bg); }
+  .badge.ae { color: var(--ae); background: var(--ae-bg); }
+  .badge.figma { color: var(--figma); background: var(--figma-bg); }
+  .badge.small { width: 22px; height: 22px; border-radius: 6px; font-size: 10px; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 14px 20px; margin-bottom: 16px; }
+  .control { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+  .label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .seg { display: inline-flex; flex-wrap: wrap; background: var(--surface-2); border-radius: 9px; padding: 3px; gap: 2px; max-width: 100%; }
+  .seg button {
+    font-size: 13px; color: var(--muted); background: transparent; border: 0; border-radius: 7px;
+    padding: 5px 10px; cursor: pointer;
+  }
+  .seg button:hover { color: var(--text); }
+  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); font-weight: 550; }
+  .check { display: flex; align-items: flex-start; gap: 7px; font-size: 13px; cursor: pointer; }
+  .check input { margin: 2px 0 0; flex: none; accent-color: var(--accent); }
+  .check .sub { display: block; color: var(--muted); font-size: 12px; }
+
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .panel > h2 { margin-bottom: 10px; }
+  .grid { display: grid; grid-template-columns: 64px repeat(4, minmax(0, 1fr)); gap: 6px; align-items: center; }
+  .grid .corner { font-size: 11px; color: var(--muted); line-height: 1.2; }
+  .grid .head { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); padding-bottom: 2px; }
+  .grid .rowhead { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .cell {
+    position: relative; height: 44px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg);
+    font-size: 13px; cursor: pointer; display: grid; place-items: center;
+    transition: background .12s, border-color .12s, color .12s;
+  }
+  .cell:hover:not([aria-disabled="true"]) { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .cell:active:not([aria-disabled="true"]) { transform: translateY(1px); }
+  .cell.self { visibility: hidden; }
+  .cell .arrow { font-size: 16px; line-height: 1; }
+  .hint { color: var(--muted); font-size: 12px; margin: 10px 2px 0; min-height: 1.45em; }
+
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 30px; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); font-size: 13px; cursor: pointer; text-align: center; line-height: 1.2;
+    transition: background .12s, border-color .12s, color .12s;
+  }
+  .btn:hover:not([aria-disabled="true"]) { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+  .btn.primary:hover:not([aria-disabled="true"]) { color: var(--accent-text); filter: brightness(1.08); }
+  .btn:active:not([aria-disabled="true"]) { transform: translateY(1px); }
+  .cell[aria-disabled="true"], .btn[aria-disabled="true"] { cursor: not-allowed; opacity: .45; }
+  .cell[aria-busy="true"], .btn[aria-busy="true"] { opacity: 1; cursor: progress; color: transparent; }
+  .cell[aria-busy="true"]::after, .btn[aria-busy="true"]::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -9px 0 0 -9px; border-radius: 50%;
+    border: 2px solid var(--accent); border-right-color: transparent; animation: spin .7s linear infinite;
+  }
+  .btn.primary[aria-busy="true"]::after { border-color: var(--accent-text); border-right-color: transparent; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .cell[aria-busy="true"]::after, .btn[aria-busy="true"]::after { animation-duration: 2s; } }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .row + .row, .row + .control, .control + .row { margin-top: 10px; }
+  .row .label { flex: 0 0 100%; }
+
+  .settings { display: grid; gap: 12px; }
+  .settings .targets { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; min-width: 0; }
+  .field > span { color: var(--muted); font-size: 12px; }
+  select, input[type="text"] {
+    font: inherit; font-size: 13px; color: var(--text); background: var(--bg); border: 1px solid var(--border);
+    border-radius: 7px; padding: 5px 7px; min-width: 0; width: 100%;
+  }
+  .note { color: var(--muted); font-size: 12px; margin: 0; overflow-wrap: anywhere; }
+
+  .log-head { display: flex; justify-content: space-between; align-items: center; }
+  .link { font-size: 12px; color: var(--muted); background: none; border: 0; cursor: pointer; padding: 2px 4px; border-radius: 4px; }
+  .link:hover { color: var(--text); }
+  .log { list-style: none; margin: 6px -14px -8px; padding: 0; max-height: 360px; overflow: auto; }
+  .log li { padding: 6px 14px; display: grid; grid-template-columns: 62px 1fr; gap: 8px; font-size: 13px; }
+  .log time { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; padding-top: 1px; }
+  .log .msg { min-width: 0; overflow-wrap: anywhere; }
+  .log .error .msg { color: var(--err); }
+  .log .warn { color: var(--warn); font-size: 12px; margin-top: 2px; }
+  .log .pending .msg { color: var(--muted); }
+  .log .empty { display: block; color: var(--muted); text-align: center; padding: 18px; }
+  footer { color: var(--muted); font-size: 12px; margin-top: 16px; text-align: center; }
+
+  /* folds (in-app layout) */
+  details.fold { border-top: 1px solid var(--border); }
+  details.fold > summary {
+    list-style: none; cursor: pointer; padding: 8px 2px; font-size: 11px; font-weight: 600; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 6px; user-select: none;
+  }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary::before { content: "▸"; font-size: 10px; transition: transform .12s; }
+  details.fold[open] > summary::before { transform: rotate(90deg); }
+  details.fold > .fold-body { padding: 2px 2px 12px; display: grid; gap: 10px; }
+
+  /* host cards (in-app layout) */
+  .cards { display: grid; gap: 6px; margin-bottom: 10px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); min-width: 0; }
+  .card-head {
+    display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 8px; border: 0; background: none;
+    cursor: pointer; text-align: left; border-radius: 10px;
+  }
+  .card-head .who { min-width: 0; flex: 1; }
+  .card-head .name { display: block; font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-head .state { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-head .state .dot { width: 6px; height: 6px; }
+  .card-head .chev { color: var(--muted); font-size: 11px; transition: transform .12s; }
+  .card-head[aria-expanded="true"] .chev { transform: rotate(90deg); }
+  .card-body { padding: 2px 8px 10px; display: grid; gap: 10px; }
+  .card-body .reason { margin: 0; font-size: 12px; color: var(--muted); }
+  .dir { display: grid; gap: 5px; }
+  .dir .actions { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 4px; }
+  .dir .actions .btn { min-width: 0; padding: 5px 6px; font-size: 12px; }
+  .dir .actions .btn.primary { grid-column: 1 / -1; font-size: 13px; min-height: 32px; }
+  .dir .seg button { padding: 4px 8px; font-size: 12px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 100%; }
+  .tools .btn { flex: 1 1 88px; max-width: 160px; font-size: 12px; padding: 5px 6px; }
+  :root[data-host] .tools .btn { max-width: none; }
+
+  :root[data-host] body { font-size: 12px; }
+  :root[data-host] main { max-width: none; padding: 8px 8px 16px; }
+  :root[data-host] header { margin-bottom: 8px; }
+  :root[data-host] h1 { font-size: 13px; }
+  :root[data-host] .hub { font-size: 11px; }
+  :root[data-host] .status { margin-bottom: 8px; font-size: 12px; padding: 5px 8px; }
+  :root[data-host] .settings .targets { grid-template-columns: 1fr 1fr; }
+  :root[data-host] .log { margin: 0; max-height: 220px; }
+  :root[data-host] .log li { padding: 4px 0; grid-template-columns: 54px 1fr; font-size: 12px; }
+
+  @media (max-width: 560px) {
+    main { padding-top: 18px; }
+    .apps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid { grid-template-columns: 40px repeat(4, minmax(0, 1fr)); gap: 4px; }
+    .grid .rowhead .short, .grid .head .short { display: none; }
+    .panel { padding: 10px; }
+    .log { margin: 6px -10px -4px; }
+  }
+</style>
+</head>
+<body>
+<main id="root" aria-busy="true"><noscript>CreativeLink's panel needs JavaScript.</noscript></main>
+<script>
+"use strict";
+// CreativeLink web panel. Served by the hub at http://127.0.0.1:61813/. Two layouts:
+//   /              the full panel: an app-to-app matrix plus every option
+//   /?host=ae|ai|ps the panel as it appears inside that app (panels/cep, panels/uxp): one card per other app with
+//                  that app's receive and send buttons first, then folds for the Ae group tools, options and settings.
+// ?bg=RRGGBB (or a {type: "creativelink:theme", bg} message from the parent frame) matches the host app's panel colour.
+const APPS = [
+  { key: "ai", short: "Ai", name: "Illustrator" },
+  { key: "ps", short: "Ps", name: "Photoshop" },
+  { key: "ae", short: "Ae", name: "After Effects" },
+  { key: "figma", short: "Fg", name: "Figma" },
+];
+const NAME = Object.fromEntries(APPS.map((a) => [a.key, a.name]));
+const BY_KEY = Object.fromEntries(APPS.map((a) => [a.key, a]));
+// what an "artboard" is called in each app: read from the source, built as a new one in the target
+const SURFACE = { ai: "artboard", ps: "document", ae: "comp", figma: "frame" };
+const WHAT = [
+  ["layers", "Layers"], ["raster", "Raster"], ["flat", "One image"], ["artboard", "Artboard"], ["guides", "Guides"],
+  ["swatches", "Swatches"], ["file", "File"], ["sequence", "Sequence"],
+];
+const WHAT_TITLE = {
+  layers: "Editable layers", raster: "Each layer as an image", flat: "Rasterize the selection as one image",
+  artboard: "The artboard, document, comp or frame", guides: "Guides", swatches: "Swatches",
+  file: "The saved file, placed or imported", sequence: "Photoshop timeline frames as an image sequence",
+};
+const MODES = [["auto", "Auto"], ["physical", "Physical"], ["pixel", "Pixel"]];
+const GROUP_MODES = [["merge", "Merge"], ["split", "Split"], ["single", "Single"]];
+const GROUP_TITLE = {
+  merge: "One shape layer per top-level group",
+  split: "One layer per shape; groups become parent layers",
+  single: "The whole selection in one shape layer",
+};
+const SCALES = [1, 2, 3, 4];
+const TOOLS = [
+  ["precomp", "Precomp", "Precomp the selected group layers"],
+  ["decomp", "Decomp", "Expand precomped group layers"],
+  ["toggle", "Toggle", "Toggle group layer visibility"],
+  ["delete", "Delete", "Delete all group layers"],
+];
+const DEFAULT_SETTINGS = {
+  targets: { ai: "ps", ps: "ai", ae: "ai", figma: "ae" },
+  scale: 1,
+  switch: false,
+  ae: { groupMode: "merge", scaleToComp: false, collapse: false, placeholders: true, assets: "./CreativeLink Assets", comps: false },
+};
+// Fallback copy of the support matrix; replaced by GET /api/support.
+let SUPPORT = {
+  layers: { read: ["ai", "ps", "ae", "figma"], build: ["ai", "ps", "ae", "figma"] },
+  artboard: { read: ["ai", "ps", "ae", "figma"], build: ["ai", "ps", "ae", "figma"] },
+  guides: { read: ["ai", "ps", "ae", "figma"], build: ["ai", "ps", "ae", "figma"] },
+  swatches: { read: ["ai", "ps", "figma"], build: ["ai", "ps", "ae", "figma"] },
+  file: { read: ["ai", "ps"], build: ["ai", "ps", "ae"] },
+  sequence: { read: ["ps"], build: ["ai", "ps", "ae", "figma"] },
+};
+const CLIENT_TIMEOUT_MS = 15 * 60 * 1000;
+const POLL_MS = 2000;
+const SETTINGS_EVERY = 5; // re-read settings every 5th poll (other panels and the CLI change them too)
+const MAX_LOG = 100;
+
+const params = new URLSearchParams(location.search);
+const HOST = ["ae", "ai", "ps"].includes(params.get("host")) ? params.get("host") : null;
+const PEERS = HOST ? APPS.filter((a) => a.key !== HOST) : [];
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("creativelink." + k); return v == null ? d : v; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("creativelink." + k, v); } catch {} },
+};
+const clone = (v) => JSON.parse(JSON.stringify(v));
+function mergeSettings(base, partial) {
+  const out = clone(base);
+  if (!partial || typeof partial !== "object") return out;
+  for (const [k, v] of Object.entries(partial)) {
+    if ((k === "targets" || k === "ae") && v && typeof v === "object") out[k] = { ...out[k], ...v };
+    else if (k in DEFAULT_SETTINGS) out[k] = v;
+  }
+  return out;
+}
+function localSettings() {
+  try { return mergeSettings(DEFAULT_SETTINGS, JSON.parse(store.get("settings", "{}"))); } catch { return clone(DEFAULT_SETTINGS); }
+}
+
+const state = {
+  hubUp: null,
+  apps: null,
+  what: store.get("what", "layers"),
+  mode: store.get("mode", "auto"),
+  settings: localSettings(),
+  settingsRemote: null, // true: stored by the hub (/api/settings); false: this hub has no settings API, kept in this browser
+  settingsFile: null,
+  settingsRev: 0,
+  settingsSaving: 0,
+  peer: HOST ? store.get("peer." + HOST, "") : "",
+  busy: new Set(),
+};
+if (!WHAT.some((w) => w[0] === state.what)) state.what = "layers";
+
+const $ = (id) => document.getElementById(id);
+function h(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (k === "checked" || k === "value") n[k] = v;
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids) if (kid != null && kid !== false) n.append(kid);
+  return n;
+}
+const badge = (a, small) => h("span", { class: `badge ${a.key}${small ? " small" : ""}`, "aria-hidden": "true" }, a.short);
+const updaters = [];
+const onUpdate = (fn) => updaters.push(fn);
+function update() { for (const fn of updaters) fn(); }
+
+// ---- theme from the host app -------------------------------------------------------
+
+function applyHostTheme(bg) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(bg || ""));
+  if (!m) return;
+  const n = parseInt(m[1], 16);
+  const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  const dark = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255 < 0.5;
+  const mix = (to, k) => "#" + rgb.map((c) => Math.round(c + (to - c) * k).toString(16).padStart(2, "0")).join("");
+  const root = document.documentElement;
+  root.setAttribute("data-theme", dark ? "dark" : "light");
+  const vars = dark
+    ? { "--bg": "#" + m[1], "--surface": mix(255, 0.06), "--surface-2": mix(255, 0.1), "--border": mix(255, 0.16) }
+    : { "--bg": "#" + m[1], "--surface": mix(255, 0.55), "--surface-2": mix(0, 0.06), "--border": mix(0, 0.14) };
+  for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
+}
+if (HOST) document.documentElement.setAttribute("data-host", HOST);
+applyHostTheme(params.get("bg"));
+window.addEventListener("message", (e) => {
+  const d = e.data;
+  if (e.source === window.parent && d && d.type === "creativelink:theme") applyHostTheme(d.bg);
+});
+
+// ---- availability ------------------------------------------------------------------------
+
+const kindOf = (what) => (what === "raster" || what === "flat" ? "layers" : what);
+const whatLabel = (what) => (WHAT.find((w) => w[0] === what) || [, what])[1].toLowerCase();
+const canRead = (app, kind) => !!SUPPORT[kind] && SUPPORT[kind].read.includes(app);
+const canBuild = (app, kind) => !!SUPPORT[kind] && SUPPORT[kind].build.includes(app);
+
+function appReason(app) {
+  const a = state.apps && state.apps[app];
+  if (app === "figma") return a && a.connected ? "" : "Open the CreativeLink plugin in Figma (Plugins → Development → CreativeLink).";
+  return a && a.running ? "" : `${NAME[app]} isn't running.`;
+}
+function hubReason() {
+  if (state.hubUp) return "";
+  return state.hubUp === false ? "The CreativeLink hub isn't running. Start it with: creativelink hub" : "Connecting to the CreativeLink hub…";
+}
+/** {ok, reason} for sending `what` from one app to another. */
+function availability(from, to, what, update) {
+  if (from === to) return { ok: false, reason: "" };
+  const hub = hubReason();
+  if (hub) return { ok: false, reason: hub };
+  const kind = kindOf(what);
+  if (!canRead(from, kind)) return { ok: false, reason: `${NAME[from]} can't send ${whatLabel(what)}.` };
+  if (!canBuild(to, kind)) return { ok: false, reason: `${NAME[to]} can't receive ${whatLabel(what)}.` };
+  if (update && to !== "ae") return { ok: false, reason: "Only After Effects can update selected layers." };
+  for (const app of [from, to]) {
+    const r = appReason(app);
+    if (r) return { ok: false, reason: r };
+  }
+  return { ok: true, reason: update ? `Update the selected After Effects layers from the ${NAME[from]} selection.` : `Send ${whatLabel(what)} from ${NAME[from]} to ${NAME[to]}.` };
+}
+
+// ---- requests ------------------------------------------------------------------------------
+
+async function postJson(path, body, timeoutMs = CLIENT_TIMEOUT_MS) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(path, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctrl.signal,
+    });
+    let json = null;
+    try { json = await res.json(); } catch {}
+    if (!json) return { ok: false, error: { code: "HUB_ERROR", message: `The hub answered HTTP ${res.status}.` } };
+    return json;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Run one panel action: busy state on its button, status line, log entry. */
+async function act(key, label, path, body, prefix = label) {
+  if (state.busy.has(key)) return;
+  state.busy.add(key);
+  setStatus("pending", label + "…");
+  const pending = logEntry("pending", label + "…");
+  update();
+  try {
+    const r = await postJson(path, body);
+    pending.remove();
+    if (r.ok) {
+      const warned = r.warnings && r.warnings.length;
+      logEntry(warned ? "warned" : "ok", r.summary || label, r.warnings || []);
+      setStatus(warned ? "warned" : "ok", (r.summary || label) + (warned ? ` (${r.warnings.length} warning${r.warnings.length > 1 ? "s" : ""}, see Log)` : ""));
+    } else {
+      const msg = (r.error && r.error.message) || "failed";
+      logEntry("error", `${prefix}: ${msg}`);
+      setStatus("error", msg);
+    }
+  } catch (e) {
+    pending.remove();
+    const msg = e.name === "AbortError" ? `no answer after ${CLIENT_TIMEOUT_MS / 60000} minutes` : `the hub is unreachable (${e.message})`;
+    logEntry("error", `${prefix}: ${msg}`);
+    setStatus("error", `${prefix}: ${msg}`);
+  } finally {
+    state.busy.delete(key);
+    update();
+  }
+}
+
+function transferBody(from, to, what, opts = {}) {
+  const s = state.settings;
+  const body = { from, to, what: kindOf(what), raster: what === "raster" || what === "flat", scale: s.scale, switch: !!s.switch };
+  if (what === "flat") body.flatten = true;
+  if (state.mode !== "auto") body.mode = state.mode;
+  if (to === "ae") {
+    body.groupMode = s.ae.groupMode;
+    body.comps = !!s.ae.comps;
+  }
+  if (opts.update) body.update = true;
+  return body;
+}
+function transferKey(from, to, what, opts = {}) { return `${from}>${to}:${what}${opts.update ? ":update" : ""}`; }
+function transfer(from, to, what, opts = {}) {
+  if (!availability(from, to, what, opts.update).ok) return;
+  const label = opts.update
+    ? `${NAME[from]} → ${NAME[to]}: updating the selected layers`
+    : `${NAME[from]} → ${NAME[to]}: ${whatLabel(what)}`;
+  return act(transferKey(from, to, what, opts), label, "/api/transfer", transferBody(from, to, what, opts), `${NAME[from]} → ${NAME[to]}`);
+}
+function toolReason() { return hubReason() || appReason("ae"); }
+function runTool(tool, label) {
+  if (toolReason()) return;
+  return act("tool:" + tool, `After Effects: ${label}`, "/api/tool", { app: "ae", tool }, `After Effects ${label}`);
+}
+
+// ---- settings ----------------------------------------------------------------------------------
+
+async function loadSettings() {
+  const rev = state.settingsRev;
+  try {
+    const res = await fetch("/api/settings", { cache: "no-store" });
+    let r = null;
+    try { r = await res.json(); } catch {}
+    if (state.settingsSaving || rev !== state.settingsRev) return; // a local change is newer
+    if (res.ok && r && r.ok && r.settings) {
+      state.settingsRemote = true;
+      state.settings = mergeSettings(DEFAULT_SETTINGS, r.settings);
+      state.settingsFile = r.file || null;
+    } else if (res.status === 404) {
+      state.settingsRemote = false;
+      state.settings = localSettings();
+    }
+  } catch {
+    // hub down: keep what we have
+  }
+  update();
+}
+
+async function saveSetting(partial) {
+  state.settings = mergeSettings(state.settings, partial);
+  state.settingsRev++;
+  update();
+  if (state.settingsRemote === false || !state.hubUp) {
+    store.set("settings", JSON.stringify(state.settings));
+    if (state.settingsRemote !== false) setStatus("error", "Not saved: the CreativeLink hub isn't running.");
+    return;
+  }
+  state.settingsSaving++;
+  try {
+    const r = await postJson("/api/settings", { settings: partial }, 15000);
+    if (r.ok && r.settings) {
+      state.settings = mergeSettings(DEFAULT_SETTINGS, r.settings);
+      if (r.file) state.settingsFile = r.file;
+    } else if (r.error && r.error.code === "NOT_FOUND") {
+      state.settingsRemote = false;
+      store.set("settings", JSON.stringify(state.settings));
+    } else {
+      setStatus("error", "Couldn't save the setting: " + ((r.error && r.error.message) || "unknown error"));
+    }
+  } catch (e) {
+    setStatus("error", "Couldn't save the setting: " + e.message);
+  } finally {
+    state.settingsSaving--;
+    update();
+  }
+}
+
+// ---- small components ------------------------------------------------------------------------
+
+function segmented(labelText, options, getValue, onPick, opts = {}) {
+  const id = "seg-" + Math.random().toString(36).slice(2, 8);
+  const group = h("div", { class: "seg", role: "group", "aria-labelledby": id });
+  const buttons = options.map(([value, text]) => {
+    const b = h("button", { type: "button", "data-value": String(value), title: opts.titles && opts.titles[value], onclick: () => onPick(value) }, text);
+    group.append(b);
+    return b;
+  });
+  if (opts.extra) group.append(opts.extra);
+  onUpdate(() => {
+    const v = String(getValue());
+    for (const b of buttons) b.setAttribute("aria-pressed", String(b.getAttribute("data-value") === v));
+  });
+  return h("div", { class: "control" }, h("span", { class: "label", id }, labelText), group);
+}
+
+function checkbox(text, sub, getValue, onChange) {
+  const input = h("input", { type: "checkbox", onchange: () => onChange(input.checked) });
+  onUpdate(() => { input.checked = !!getValue(); });
+  return h("label", { class: "check" }, input, h("span", {}, text, sub ? h("span", { class: "sub" }, sub) : null));
+}
+
+function scaleControl() {
+  // a scale set from the CLI (e.g. 1.5) shows as an extra pressed option
+  const extra = h("button", { type: "button", "aria-pressed": "true", disabled: true, title: "Set with creativelink config" });
+  const control = segmented("Export scale", SCALES.map((n) => [n, n + "×"]), () => state.settings.scale, (n) => saveSetting({ scale: n }), {
+    titles: { 1: "Images at 1× (72 ppi)", 2: "Images at 2×", 3: "Images at 3×", 4: "Images at 4×" },
+    extra,
+  });
+  onUpdate(() => {
+    const s = Number(state.settings.scale);
+    extra.hidden = SCALES.includes(s);
+    extra.textContent = s + "×";
+  });
+  return control;
+}
+
+function switchControl() {
+  return checkbox("Switch to the target app", "Bring it to the front after each transfer", () => state.settings.switch, (v) => saveSetting({ switch: v }));
+}
+function modeControl() {
+  return segmented("Photoshop size", MODES, () => state.mode, (v) => { state.mode = v; store.set("mode", v); update(); }, {
+    titles: { auto: "Pixels when Ae or Figma is involved, physical size otherwise", physical: "Keep physical size (points ↔ ppi)", pixel: "Keep pixel size" },
+  });
+}
+function groupModeControl(labelText = "Ae layers") {
+  return segmented(labelText, GROUP_MODES, () => state.settings.ae.groupMode, (v) => saveSetting({ ae: { groupMode: v } }), { titles: GROUP_TITLE });
+}
+
+/** A button with busy/disabled state. `check()` returns "" when usable, else the reason. */
+function actionButton(text, title, key, check, run, cls = "btn") {
+  const b = h("button", { type: "button", class: cls, onclick: () => { if (!check()) run(); } }, text);
+  onUpdate(() => {
+    const reason = check();
+    const busy = state.busy.has(key);
+    b.setAttribute("aria-disabled", String(!!reason || busy));
+    b.setAttribute("aria-busy", String(busy));
+    b.title = busy ? "Working…" : reason || title;
+  });
+  return b;
+}
+
+function toolButtons() {
+  return h("div", { class: "tools", role: "group", "aria-label": "After Effects group tools" },
+    ...TOOLS.map(([tool, label, title]) => actionButton(label, title, "tool:" + tool, toolReason, () => runTool(tool, label))));
+}
+
+function settingsBlock() {
+  const targets = h("div", { class: "targets" });
+  for (const a of APPS) {
+    const sel = h("select", { onchange: () => saveSetting({ targets: { [a.key]: sel.value } }) },
+      ...APPS.filter((t) => t.key !== a.key).map((t) => h("option", { value: t.key }, t.name)));
+    onUpdate(() => { sel.value = state.settings.targets[a.key]; });
+    targets.append(h("label", { class: "field" }, h("span", {}, `${a.name} sends to`), sel));
+  }
+  const assets = h("input", {
+    type: "text", spellcheck: "false", autocomplete: "off",
+    onchange: () => { if (assets.value.trim()) saveSetting({ ae: { assets: assets.value.trim() } }); },
+    onkeydown: (e) => { if (e.key === "Escape") { assets.value = state.settings.ae.assets; assets.blur(); } },
+  });
+  onUpdate(() => { if (document.activeElement !== assets) assets.value = state.settings.ae.assets; });
+  const where = h("p", { class: "note" });
+  onUpdate(() => {
+    where.textContent = state.settingsRemote === false
+      ? "This hub can't store settings, so they apply to this panel only. Update CreativeLink to share them with the CLI and other panels."
+      : state.settingsFile ? `Shared with the CLI and every panel: ${state.settingsFile}` : "Shared with the CLI and every panel.";
+  });
+  return h("div", { class: "settings" },
+    h("div", { class: "field" }, h("span", { class: "label" }, "Default targets (creativelink send, hotkeys)"), targets),
+    h("div", { class: "field" }, h("span", { class: "label" }, "After Effects"),
+      checkbox("Scale art to comp width", "Fit the incoming artboard's width to the active comp", () => state.settings.ae.scaleToComp, (v) => saveSetting({ ae: { scaleToComp: v } })),
+      checkbox("Collapse transformations on precomps", null, () => state.settings.ae.collapse, (v) => saveSetting({ ae: { collapse: v } })),
+      checkbox("Hidden fill and stroke placeholders", "Shapes without a fill or stroke get a disabled one you can switch on", () => state.settings.ae.placeholders, (v) => saveSetting({ ae: { placeholders: v } })),
+      checkbox("Frames and components become precomps", "Figma frames, components and instances", () => state.settings.ae.comps, (v) => saveSetting({ ae: { comps: v } }))),
+    h("label", { class: "field" }, h("span", {}, "Footage folder (relative to the saved .aep, or absolute)"), assets),
+    where);
+}
+
+// ---- status line and log -----------------------------------------------------------------------
+
+const statusLine = h("p", { class: "status", id: "status", role: "status", "aria-live": "polite" });
+function setStatus(kind, text) {
+  statusLine.className = "status " + kind;
+  statusLine.textContent = text;
+}
+const logList = h("ul", { class: "log", id: "log", "aria-label": "Transfer log" });
+const logItems = [];
+let logEmpty = null;
+function logEntry(kind, text, warnings = []) {
+  if (logEmpty) { logEmpty.remove(); logEmpty = null; }
+  const msg = h("div", { class: "msg" }, text);
+  for (const w of warnings) msg.append(h("div", { class: "warn" }, "⚠ " + w));
+  const li = h("li", { class: kind }, h("time", {}, new Date().toTimeString().slice(0, 8)), msg);
+  logList.prepend(li);
+  logItems.unshift(li);
+  while (logItems.length > MAX_LOG) logItems.pop().remove();
+  return { remove() { const i = logItems.indexOf(li); if (i >= 0) logItems.splice(i, 1); li.remove(); } };
+}
+function clearLog() {
+  for (const li of logItems.splice(0)) li.remove();
+  if (!logEmpty) { logEmpty = h("li", { class: "empty" }, "Transfers show up here."); logList.append(logEmpty); }
+}
+clearLog();
+const clearButton = h("button", { class: "link", type: "button", onclick: clearLog }, "Clear");
+
+function hubIndicator() {
+  const dot = h("span", { class: "dot", id: "hub-dot" });
+  const text = h("span", { id: "hub-text" }, "Connecting…");
+  onUpdate(() => {
+    dot.className = "dot " + (state.hubUp ? "on" : state.hubUp === false ? "off" : "");
+    text.textContent = state.hubUp ? "Hub running" : state.hubUp === false ? "Hub offline" : "Connecting…";
+  });
+  return h("div", { class: "hub", role: "status" }, dot, text);
+}
+
+function appStateText(app) {
+  const info = state.apps && state.apps[app];
+  if (!info) return { on: false, text: state.hubUp === false ? "Unknown" : "…" };
+  if (app === "figma") return info.connected ? { on: true, text: info.name || "Connected" } : { on: false, text: "Plugin not open" };
+  return info.running ? { on: true, text: "Running" } : { on: false, text: "Not running" };
+}
+
+// ---- full layout -------------------------------------------------------------------------------
+
+function buildFull(root) {
+  root.append(h("header", {}, h("h1", {}, "CreativeLink"), hubIndicator()), statusLine);
+
+  const apps = h("section", { class: "apps", "aria-label": "Apps" });
+  for (const a of APPS) {
+    const dot = h("span", { class: "dot" });
+    const label = h("span", {}, "…");
+    const line = h("div", { class: "state" }, dot, label);
+    apps.append(h("div", { class: "app" }, badge(a), h("div", { class: "text" }, h("div", { class: "name" }, a.name), line)));
+    onUpdate(() => {
+      const st = appStateText(a.key);
+      dot.className = "dot" + (state.apps && state.apps[a.key] ? (st.on ? " on" : "") : "");
+      label.textContent = st.text;
+      line.title = st.text;
+    });
+  }
+  root.append(apps);
+
+  root.append(h("section", { class: "controls", "aria-label": "Options" },
+    segmented("Send", WHAT, () => state.what, (v) => { state.what = v; store.set("what", v); update(); }, { titles: WHAT_TITLE }),
+    modeControl(),
+    scaleControl(),
+    h("div", { class: "control" }, h("span", { class: "label" }, "After a transfer"), switchControl())));
+
+  // matrix
+  const grid = h("div", { class: "grid", id: "grid" });
+  const hint = h("p", { class: "hint", id: "hint" });
+  let hovered = null;
+  const defaultHint = () => {
+    if (state.hubUp === false) return hubReason();
+    return state.busy.size ? `Working… (${state.busy.size} in progress)` : "Pick a cell to send from a row's app to a column's app.";
+  };
+  const showHint = (from, to) => {
+    hovered = from ? [from, to] : null;
+    hint.textContent = hovered ? availability(from, to, state.what).reason : defaultHint();
+  };
+  grid.append(h("div", { class: "corner" }, "from ↓ to →"));
+  for (const t of APPS) grid.append(h("div", { class: "head" }, badge(t, true), h("span", { class: "short" }, t.short)));
+  for (const f of APPS) {
+    grid.append(h("div", { class: "rowhead" }, badge(f, true), h("span", { class: "short" }, f.short)));
+    for (const t of APPS) {
+      const self = f.key === t.key;
+      const cell = h("button", {
+        type: "button", class: "cell" + (self ? " self" : ""), "aria-label": `${f.name} to ${t.name}`, tabindex: self ? "-1" : null,
+        onclick: () => transfer(f.key, t.key, state.what),
+        onmouseenter: () => showHint(f.key, t.key), onfocus: () => showHint(f.key, t.key),
+        onmouseleave: () => showHint(), onblur: () => showHint(),
+      }, h("span", { class: "arrow", "aria-hidden": "true" }, "→"));
+      grid.append(cell);
+      if (self) continue;
+      onUpdate(() => {
+        const av = availability(f.key, t.key, state.what);
+        const busy = state.busy.has(transferKey(f.key, t.key, state.what));
+        cell.setAttribute("aria-disabled", String(!av.ok || busy));
+        cell.setAttribute("aria-busy", String(busy));
+        cell.title = busy ? "Transferring…" : av.reason;
+      });
+    }
+  }
+  onUpdate(() => showHint(...(hovered || [])));
+  root.append(h("section", { class: "panel", "aria-label": "Transfers" }, grid, hint));
+
+  // After Effects
+  const updateRow = h("div", { class: "row", role: "group", "aria-labelledby": "update-label" },
+    h("span", { class: "label", id: "update-label" }, "Update selected in Ae"),
+    ...["ai", "ps", "figma"].map((from) => actionButton(`from ${BY_KEY[from].short}`,
+      `Update the selected After Effects layers and properties from the ${NAME[from]} selection`,
+      transferKey(from, "ae", "layers", { update: true }),
+      () => { const av = availability(from, "ae", "layers", true); return av.ok ? "" : av.reason; },
+      () => transfer(from, "ae", "layers", { update: true }))));
+  root.append(h("section", { class: "panel", "aria-labelledby": "ae-title" },
+    h("h2", { id: "ae-title" }, "After Effects"),
+    groupModeControl("Build layers"),
+    updateRow,
+    h("div", { class: "row" }, h("span", { class: "label", id: "tools-label" }, "Group layers"), toolButtons())));
+
+  root.append(h("section", { class: "panel", "aria-labelledby": "settings-title" }, h("h2", { id: "settings-title" }, "Settings"), settingsBlock()));
+  root.append(h("section", { class: "panel", "aria-label": "Log" }, h("div", { class: "log-head" }, h("h2", {}, "Log"), clearButton), logList));
+  root.append(h("footer", {}, "Hotkey: ", h("code", {}, "creativelink send --switch"), " · In-app panels: ", h("code", {}, "panels/install.sh"), " · Figma: Plugins → Development → CreativeLink"));
+}
+
+// ---- in-app layout -----------------------------------------------------------------------------
+
+function fold(name, title, ...body) {
+  const d = h("details", { class: "fold", "data-fold": name });
+  d.open = store.get("fold." + name, "0") === "1";
+  d.addEventListener("toggle", () => store.set("fold." + name, d.open ? "1" : "0"));
+  d.append(h("summary", {}, title), h("div", { class: "fold-body" }, ...body));
+  return d;
+}
+
+/** Button text and tooltip for one action, `dir` "from" = the peer sends to this app, "to" = this app sends. */
+function actionText(id, dir, from, to) {
+  const peer = dir === "from" ? from : to;
+  const p = NAME[peer];
+  switch (id) {
+    case "layers": return dir === "from" ? ["Pull selection", `Pull the ${p} selection into ${NAME[to]}`] : [`Push selection`, `Push the selection to ${p}`];
+    case "flat": return ["Rasterize", dir === "from" ? `Rasterize the ${p} selection as one image` : `Rasterize the selection as one image and send it to ${p}`];
+    case "update": return dir === "from" ? ["Update selected", `Update the selected After Effects layers and properties from the ${p} selection`] : ["Update in Ae", `Update the selected After Effects layers and properties from this selection`];
+    case "artboard": return [`New ${SURFACE[to]}`, `New ${NAME[to]} ${SURFACE[to]} from the ${NAME[from]} ${SURFACE[from]}`];
+    case "guides": return ["Guides", dir === "from" ? `Pull ${p} guides` : `Push guides to ${p}`];
+    case "swatches": return ["Swatches", dir === "from" ? `Pull ${p} swatches` : `Push swatches to ${p}`];
+    case "file": return [dir === "from" ? "Import file" : "Send file", `Place the saved ${NAME[from]} file in ${NAME[to]}`];
+    case "sequence": return ["Frames", `Send the ${NAME[from]} timeline frames to ${NAME[to]} as an image sequence`];
+  }
+  return [id, id];
+}
+const ACTIONS = [
+  { id: "layers", what: "layers", primary: true },
+  { id: "flat", what: "flat" },
+  { id: "update", what: "layers", update: true },
+  { id: "artboard", what: "artboard" },
+  { id: "guides", what: "guides" },
+  { id: "swatches", what: "swatches" },
+  { id: "file", what: "file" },
+  { id: "sequence", what: "sequence" },
+];
+
+function direction(dir, from, to) {
+  const titleId = `dir-${dir}-${dir === "from" ? from : to}`;
+  const actions = h("div", { class: "actions" });
+  for (const a of ACTIONS) {
+    const [text, title] = actionText(a.id, dir, from, to);
+    const opts = a.update ? { update: true } : {};
+    const b = actionButton(text, title, transferKey(from, to, a.what, opts), () => {
+      const av = availability(from, to, a.what, a.update);
+      return av.ok ? "" : av.reason;
+    }, () => transfer(from, to, a.what, opts), a.primary ? "btn primary" : "btn");
+    b.setAttribute("data-action", `${dir}:${a.id}`);
+    // only the actions this pair of apps supports
+    onUpdate(() => { b.hidden = (a.update && to !== "ae") || !canRead(from, kindOf(a.what)) || !canBuild(to, kindOf(a.what)); });
+    actions.append(b);
+  }
+  const section = h("div", { class: "dir", role: "group", "aria-labelledby": titleId },
+    h("span", { class: "label", id: titleId }, dir === "from" ? `From ${NAME[from]}` : `To ${NAME[to]}`), actions);
+  if (to === "ae") section.append(groupModeControl("Ae layers"));
+  return section;
+}
+
+function hostCard(peer) {
+  const bodyId = "card-" + peer.key;
+  const dot = h("span", { class: "dot" });
+  const stateText = h("span", {});
+  const head = h("button", {
+    type: "button", class: "card-head", "aria-controls": bodyId, "data-peer": peer.key,
+    onclick: () => {
+      state.peer = state.peer === peer.key ? "none" : peer.key;
+      store.set("peer." + HOST, state.peer);
+      update();
+    },
+  }, badge(peer), h("span", { class: "who" }, h("span", { class: "name" }, peer.name), h("span", { class: "state" }, dot, stateText)),
+  h("span", { class: "chev", "aria-hidden": "true" }, "▸"));
+  const reason = h("p", { class: "reason" });
+  const body = h("div", { class: "card-body", id: bodyId },
+    reason, direction("from", peer.key, HOST), direction("to", HOST, peer.key));
+  onUpdate(() => {
+    const st = appStateText(peer.key);
+    dot.className = "dot" + (state.apps && state.apps[peer.key] ? (st.on ? " on" : "") : "");
+    stateText.textContent = st.text;
+    const open = openPeer() === peer.key;
+    head.setAttribute("aria-expanded", String(open));
+    body.hidden = !open;
+    const why = hubReason() || appReason(peer.key) || appReason(HOST);
+    reason.textContent = why;
+    reason.hidden = !why;
+  });
+  return h("div", { class: "card" }, head, body);
+}
+/** The open card: the remembered one, else this app's default send target, else the first. */
+function openPeer() {
+  if (state.peer === "none") return null;
+  if (PEERS.some((p) => p.key === state.peer)) return state.peer;
+  const t = state.settings.targets[HOST];
+  return PEERS.some((p) => p.key === t) ? t : PEERS[0].key;
+}
+
+function buildHost(root) {
+  const host = BY_KEY[HOST];
+  document.title = `CreativeLink · ${host.name}`;
+  root.append(h("header", {}, h("h1", {}, badge(host, true), "CreativeLink"), hubIndicator()), statusLine);
+  const cards = h("section", { class: "cards", id: "cards", "aria-label": "Transfers" });
+  for (const p of PEERS) cards.append(hostCard(p));
+  root.append(cards);
+  const empty = h("p", { class: "note", id: "empty" });
+  onUpdate(() => {
+    const none = state.hubUp && state.apps && PEERS.every((p) => appReason(p.key));
+    empty.hidden = !none;
+    empty.textContent = none ? `No other apps available. Open ${PEERS.filter((p) => p.key !== "figma").map((p) => p.name).join(" or ")}, or the CreativeLink plugin in Figma.` : "";
+  });
+  root.append(empty);
+  if (HOST === "ae") root.append(fold("groups", "Groups", toolButtons()));
+  root.append(fold("options", "Options", scaleControl(), switchControl(), modeControl()));
+  root.append(fold("settings", "Settings", settingsBlock()));
+  root.append(fold("log", "Log", h("div", { class: "log-head" }, h("span", { class: "label" }, "Recent transfers"), clearButton), logList));
+}
+
+// ---- polling -----------------------------------------------------------------------------------
+
+let polls = 0;
+async function poll() {
+  const wasUp = state.hubUp;
+  try {
+    const res = await fetch("/api/apps", { cache: "no-store" });
+    if (!res.ok) throw new Error(String(res.status));
+    state.apps = await res.json();
+    state.hubUp = true;
+  } catch {
+    state.hubUp = false;
+  }
+  if (state.hubUp && !wasUp) {
+    loadSupport();
+    loadSettings();
+  } else if (state.hubUp && polls % SETTINGS_EVERY === 0 && !state.settingsSaving) {
+    loadSettings();
+  }
+  polls++;
+  update();
+}
+async function loadSupport() {
+  try {
+    const res = await fetch("/api/support", { cache: "no-store" });
+    if (res.ok) SUPPORT = (await res.json()).support || SUPPORT;
+  } catch {}
+  update();
+}
+
+const root = $("root");
+root.replaceChildren();
+if (HOST) buildHost(root);
+else buildFull(root);
+root.removeAttribute("aria-busy");
+update();
+poll();
+setInterval(poll, POLL_MS);
+window.addEventListener("focus", () => { if (state.hubUp) loadSettings(); });
+</script>
+</body>
+</html>
